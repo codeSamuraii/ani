@@ -141,6 +141,7 @@ body {
 }
 
 .route-info {
+    position: relative;
     padding: 32px;
     display: flex;
     flex-direction: column;
@@ -171,6 +172,37 @@ body {
     font-size: 1rem;
     line-height: 1.7;
     white-space: pre-line;
+}
+
+.route-download {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background: rgba(76, 93, 247, 0.15);
+    border: 1px solid rgba(76, 93, 247, 0.3);
+    border-radius: var(--radius-sm);
+    color: var(--color-primary-light);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition: opacity 0.2s, visibility 0.2s, transform 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.route-card:hover .route-download {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.route-download:hover {
+    background: rgba(76, 93, 247, 0.25);
+    border-color: rgba(76, 93, 247, 0.5);
 }
 
 /* === Bar Cards List === */
@@ -286,6 +318,13 @@ body {
 
     .route-name {
         font-size: 1.25rem;
+    }
+
+    .route-download {
+        position: static;
+        margin-top: 16px;
+        opacity: 1;
+        transform: none;
     }
 
     .bar-card {

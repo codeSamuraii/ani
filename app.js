@@ -25,6 +25,13 @@ function renderRoutes() {
                     <span class="route-distance">${route.distance}</span>
                 </div>
                 <p class="route-description">${route.description}</p>
+                <button class="route-download" data-index="${index}" title="Download GPX">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                </button>
             </div>
         `;
         container.appendChild(card);
@@ -60,7 +67,43 @@ function renderRoutes() {
 
         // Fit map to route bounds
         map.fitBounds(polyline.getBounds(), { padding: [30, 30] });
+
+        // Download button handler
+        card.querySelector('.route-download').addEventListener('click', () => {
+            downloadGPX(route);
+        });
     });
+}
+
+function downloadGPX(route) {
+    const gpx = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AniInParis"
+    xmlns="http://www.topografix.com/GPX/1/1"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+    <metadata>
+        <name>${escapeXml(route.name)}</name>
+        <desc>${escapeXml(route.description.replace(/\n/g, ' '))}</desc>
+    </metadata>
+    <trk>
+        <name>${escapeXml(route.name)}</name>
+        <trkseg>
+${route.coordinates.map(([lat, lon]) => `            <trkpt lat="${lat}" lon="${lon}"></trkpt>`).join('\n')}
+        </trkseg>
+    </trk>
+</gpx>`;
+
+    const blob = new Blob([gpx], { type: 'application/gpx+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${route.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.gpx`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function escapeXml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function renderBars() {
